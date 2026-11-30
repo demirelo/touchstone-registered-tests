@@ -24,3 +24,7 @@ Prepared 2026-11-30 from commit 01cf7cc (paper sources as pushed in 5bed8a0). Th
 2. Choose "Submit a paper", upload the PDF, and fill in the fields above.
 3. Accept the SSRN terms (non-exclusive) yourself.
 4. After SSRN posts the paper, send me the SSRN link; I add it to the repository README notes and the WEIS package notes.
+
+## Status
+
+- 2026-11-30: submitted by the author. SSRN Abstract ID 7771378; license CC BY; format Paper. Abstract page (live after SSRN staff review): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771378
