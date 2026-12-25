@@ -10,6 +10,13 @@ def _new(path, dev=10.0, ev=40.0):
     return path
 
 
+@pytest.fixture(autouse=True)
+def _no_committed_decision(monkeypatch):
+    """The committed experiments/v2/benchmark/decision-h4.json gates the real ledger; it must not gate these temporary ones."""
+    from scripts.budget_v2 import reserve
+    monkeypatch.setattr(reserve, "__defaults__", (None,))
+
+
 def test_reservations_are_aggregate(tmp_path):
     from scripts.budget_v2 import Refused, record, reserve
     p = _new(tmp_path / "l.json")
@@ -44,7 +51,7 @@ def _child(path, tag, barrier, q):
     from scripts.budget_v2 import Refused, reserve
     barrier.wait()
     try:
-        q.put((tag, reserve(path, "development", tag, 2.0)))
+        q.put((tag, reserve(path, "development", tag, 2.0, decision_h4=None)))
     except Refused:
         q.put((tag, None))
 
@@ -55,19 +62,19 @@ def test_concurrent_reservations_respect_the_cap(tmp_path):
     [x.start() for x in procs]; [x.join(60) for x in procs]
     got = [q.get(timeout=10) for _ in range(8)]; ok = {t: g for t, g in got if g is not None}
     tags = [r["tag"] for r in json.loads(p.read_text())["reservations"]]
-    assert len(ok) <= 4 and sum(ok.values()) <= 10.0 + 1e-9 and sorted(tags) == sorted(ok) and len(tags) == len(set(tags))
+    assert len(ok) == 4 and sum(ok.values()) <= 10.0 + 1e-9 and sorted(tags) == sorted(ok) and len(tags) == len(set(tags))
 
 
 def _slow_child(path, tag, q):
     import time
     import scripts.budget_v2 as B
     B._after_read = lambda: time.sleep(1.5)
-    q.put((tag, B.reserve(path, "development", tag, 1.0)))
+    q.put((tag, B.reserve(path, "development", tag, 1.0, decision_h4=None)))
 
 
 def _fast_child(path, tag, q):
     import scripts.budget_v2 as B
-    q.put((tag, B.reserve(path, "development", tag, 1.0)))
+    q.put((tag, B.reserve(path, "development", tag, 1.0, decision_h4=None)))
 
 
 def test_lost_update_is_impossible(tmp_path):

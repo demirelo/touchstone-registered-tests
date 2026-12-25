@@ -36,9 +36,18 @@ def cal_path_session(tmp_path_factory):
 
 def pytest_addoption(parser):
     parser.addoption("--runslow", action="store_true", default=False, help="run the tests marked slow (end-to-end smoke paths)")
+    parser.addoption("--quick", action="store_true", default=False, help="leave out the files that simulate whole markets (minutes, not an hour)")
+
+
+# The files whose tests or fixtures run searches or whole sweeps. --quick leaves them out; a full run includes them.
+HEAVY = {f"test_{n}.py" for n in ("amend_script", "benchmark_v2", "coverage_ext_script", "exploratory", "explore_attackers_script", "falsify_proposed",
+                                  "h4_check", "manifest_v2", "report_v2", "revision_v2", "robustness_resume", "robustness_v1", "sweep", "tune_proposed_script", "tune_v2")}
 
 
 def pytest_collection_modifyitems(config, items):
+    if config.getoption("--quick"):
+        out = [i for i in items if i.path.name in HEAVY]
+        config.hook.pytest_deselected(items=out); items[:] = [i for i in items if i.path.name not in HEAVY]
     if config.getoption("--runslow"):
         return
     skip = pytest.mark.skip(reason="slow end-to-end smoke path; pass --runslow")

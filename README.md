@@ -6,6 +6,52 @@ A touchstone is a cheap stone test of a gold claim. This project studies the
 cheap test of a compute claim: which allocation and audit rules keep a market
 efficient when the participants are heterogeneous, adaptive, and strategic.
 
+**Status:** complete. Two registered tests, exploratory follow-ups, and a replication. Paper: *Checking Newcomers When
+Identities Are Free: Registered Tests of Age-Ranked Audits and an Exploratory Limit Under Honest Churn*
+([PDF](docs/revision/ssrn-submission/touchstone-full-paper.pdf), SSRN abstract 7771378).
+Archives: [code](https://doi.org/10.5281/zenodo.24498973), [records](https://doi.org/10.5281/zenodo.24499068).
+
+## What we found
+
+A provider that is caught and banned can come back at once under a new name. The rule we tested (R3) audits new
+identities first, then keeps targeting the newest ones.
+
+| Test | Result | Record |
+|---|---|---|
+| First test, original claim | **FAIL.** R3 met its own limits, but it did not beat the audited baselines by the locked margin. | [verdict](docs/final-evaluation-2026-10-20/README.md) |
+| First test, amended claim (identity replacement) | **PASS.** | [verdict](docs/final-evaluation-2026-10-20/README.md) |
+| Second test, six fresh markets drawn from a Bitcoin block | R3 lowered the attacker's gain against uniform audits on 6 of 6 markets. The stricter pass-or-fail test passed on 3 of 6, each with a caveat about the attack search. R3 did about as well as a verified-history rule. | [paper](docs/revision/ssrn-submission/touchstone-full-paper.pdf) |
+| Follow-ups and replication (exploratory) | The advantage of R3 fades when honest providers also come and go. | [paper](docs/revision/ssrn-submission/touchstone-full-paper.pdf) |
+
+The study covers one simulated market design with fixed settings. For more, read the
+[plain-language summary](docs/revision/plain-summary.md) (one page).
+
+## Check it yourself
+
+You need git and Python 3.12 or later. Clone with the full history and the tags (not `--depth 1`).
+
+| Question | Command | Needs |
+|---|---|---|
+| Do the signed tags, timestamp proofs, sealed files, and frozen rule agree? | `python3 scripts/verify_record.py` | about 1 second, offline |
+| Does the code work here? | `uv run --with pytest-xdist pytest --quick -n 4 --dist loadfile` | [uv](https://docs.astral.sh/uv/), about 5 minutes on 4 cores |
+| Do the searches and sweeps work too? | the same command without `--quick` | about 50 minutes on 4 cores |
+| Do the records give the reported results? | see [release notes](docs/revision/release-notes.md) | the 306 MB file `touchstone-v2.tar.gz` |
+
+## Where things are
+
+| Path | Content |
+|---|---|
+| `sim/` | The simulator: market, rules (`sim/mechanisms`), attackers (`sim/policies`), search, statistics |
+| `scripts/` | Registered runs, locks, reports, and checks |
+| `experiments/` | Locked configuration, tuned baselines, frozen rule, protocol of the second test |
+| `sealed/`, `sealed2/` | Attackers that were sealed before the evaluation |
+| `docs/amendments/`, `docs/*.txt`, `docs/*.ots` | Amendments, lock and freeze notes, and their timestamps |
+| `docs/revision/` | Second test, follow-ups, replication, and paper sources |
+
+**Do not edit the registered files.** `tests/test_frozen_files.py` and `scripts/verify_record.py` refuse a change to them.
+
+The sections below are the design as it was registered. They are kept for the record.
+
 ## Thesis
 
 Do not make every agent smarter. Design the institution. The object of study is
@@ -122,7 +168,7 @@ normalized-gain search: its gain is the procedure's output against a
 reference selected on dev-train seeds, and the paper calls it best-found
 gain.
 
-Lock commit: a5ae297, tag `lock-2026-10-17` (amendment 1: tag `lock-2026-10-17-amendment-1`, see `docs/amendments/`). Freeze commit: _not yet frozen_.
+Lock commit: a5ae297, tag `lock-2026-10-17` (amendment 1: tag `lock-2026-10-17-amendment-1`, see `docs/amendments/`). Freeze commit: 231c284, tag `freeze-2026-10-18`.
 Sealed bundle SHA-256: a97e621b2902c17b99f61af4b119484f79928d282c4c75025fd0ab528b88bd43.
 
 ## Plan
@@ -190,26 +236,11 @@ Read before designing the rule.
 - Live decentralized compute markets: Akash, Gensyn, Bittensor.
 - Verifiable inference and proof-of-useful-work literature.
 
-## Status
+## History
 
-Week 2. Identities and H3, enforcement-ablation adapter, D1/D2 families,
-CMA-ES search with an archive, incumbents and projection replacement, twin
-search, reference selection from the bounded projected set, candidate bank
-pass, calibration, baseline tuning with dev-val rechecks, all-deviators
-with its twin procedure, search checks, schedule-driven manifest, staged
-sweep runner with counted runs, and the full-path benchmark implemented.
-Plan 2B implemented: the locked interval algorithms, the coverage study
-(registered selection, pools and replications in chunks, analytic
-thresholds with their simulation check, the joint fixture test and the
-control power, remedies, per-cell runs for pods), the model actors with
-Anthropic and Jev backends behind a prompt-hash cache and a budgeted
-wrapper, the describe() vocabulary and frozen renderer, the comprehension
-fixture, the H1 runner with the token pilot, `check_claim.py` (predicate,
-lock, freeze, record, and module checks), `lock.py`, figures 1 and 2, and
-the custodian instructions. The registered tuning, sweep, and coverage
-runs are done (Runpod CPU pods) and the lock is signed (tag `lock-2026-10-17`).
-Amendment 1 (`docs/amendments/2026-10-17-amendment-1.md`) adds an H3
-comparative clause with its own admitted bound and a binding design and
-tuning registration for the proposed rule; its coverage extension runs next,
-then the proposed rule.
-
+- 2026-10-17: lock, then amendments 1 to 4 ([docs/amendments](docs/amendments)).
+- 2026-10-18: evaluation freeze.
+- 2026-10-20: first test evaluated.
+- 2026-11-03: protocol of the second test signed (tag `protocol-v2`).
+- 2026-11-05: records of the second test packed.
+- 2026-11-30: paper submitted to SSRN.

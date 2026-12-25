@@ -149,7 +149,7 @@ def real(tmp_path_factory):
         cfg.write_text(f"[user]\n\tname = T\n\temail = test@example.com\n\tsigningkey = {key}\n[gpg]\n\tformat = ssh\n[gpg \"ssh\"]\n\tallowedSignersFile = {allowed}\n"
                        "[commit]\n\tgpgsign = false\n[tag]\n\tgpgsign = false\n[init]\n\tdefaultBranch = main\n")
         mp.setenv("GIT_CONFIG_GLOBAL", str(cfg)); mp.setenv("GIT_CONFIG_NOSYSTEM", "1")
-        repo = base / "repo"; subprocess.run(["git", "clone", "-q", str(root), str(repo)], check=True)
+        repo = base / "repo"; subprocess.run(["git", "clone", "-q", "--no-tags", str(root), str(repo)], check=True)          # the real protocol-v2 tag would block the test tag
         params = {"cred": {"variant": "thr", "K": 6, "M": None}, "tuned": {s: {"tol": 0.16, "L": 10} for s in ("B3-t", "R3-t", "R4-t", "C*-t")}}
         (repo / "experiments" / "v2").mkdir(parents=True, exist_ok=True); (repo / "experiments" / "v2" / "params.json").write_text(json.dumps(params))
         proto, proof, draw_rec, inst0 = _registration(yaml.safe_dump({"version": 2, "kappa": {"Q1": None, "Q4": None}, "cuts": 0, "h4": None}).encode())
